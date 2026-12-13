@@ -17,7 +17,9 @@ import { I18n, I18nContext } from 'nestjs-i18n';
 import { ConditionalAuthGuard } from '../auth/conditional-auth.guard';
 import { Payload } from '../auth/dto/payload.dto';
 import {
-  temperatureUnitFromAcceptLanguage,
+  TEMPERATURE_UNIT_COOKIE,
+  parseTemperatureUnit,
+  resolveTemperatureUnit,
   usesTwelveHourClock,
 } from '../weather/temperature-unit.util';
 import { CalendarService } from './calendar.service';
@@ -37,6 +39,16 @@ export class CalendarController {
     return typeof header === 'string' ? header : undefined;
   }
 
+  /** Unit from `?unit=`, then the saved cookie, then Accept-Language. */
+  private temperatureUnit(req: FastifyRequest, unitParam?: string) {
+    const cookies = req.cookies as Record<string, string> | undefined;
+    return resolveTemperatureUnit(
+      unitParam,
+      cookies?.[TEMPERATURE_UNIT_COOKIE],
+      this.acceptLanguage(req),
+    );
+  }
+
   @Get()
   @Render('calendar/index')
   async index(
@@ -44,12 +56,21 @@ export class CalendarController {
     @Query('calMonth') calMonthParam: string | undefined,
     @Query('lat') latParam: string | undefined,
     @Query('lon') lonParam: string | undefined,
+    @Query('unit') unitParam: string | undefined,
     @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
     @I18n() i18n: I18nContext,
   ) {
     const lat = latParam != null ? parseFloat(latParam) : undefined;
     const lon = lonParam != null ? parseFloat(lonParam) : undefined;
-    const acceptLanguage = this.acceptLanguage(req);
+    const explicitUnit = parseTemperatureUnit(unitParam);
+    if (explicitUnit) {
+      reply.setCookie(TEMPERATURE_UNIT_COOKIE, explicitUnit, {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 365,
+        sameSite: 'lax',
+      });
+    }
     return this.calendarService.buildIndexViewModel(
       weekParam,
       calMonthParam,
@@ -57,7 +78,7 @@ export class CalendarController {
       i18n,
       Number.isFinite(lat) ? lat : undefined,
       Number.isFinite(lon) ? lon : undefined,
-      temperatureUnitFromAcceptLanguage(acceptLanguage),
+      this.temperatureUnit(req, unitParam),
     );
   }
 
@@ -78,7 +99,7 @@ export class CalendarController {
       Number.isFinite(lat) ? lat : undefined,
       Number.isFinite(lon) ? lon : undefined,
       i18n,
-      temperatureUnitFromAcceptLanguage(acceptLanguage),
+      this.temperatureUnit(req),
       usesTwelveHourClock(acceptLanguage),
       acceptLanguage,
     );
