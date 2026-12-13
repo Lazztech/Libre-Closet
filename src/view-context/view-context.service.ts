@@ -37,6 +37,9 @@ export class ViewContextService {
 
     const siteUrl = this.configService.get<string>('SITE_URL') ?? host;
     const baseUrl = `${protocol}://${host}`;
+    // Share links must point to the instance serving the request, not to
+    // SITE_URL (which defaults to the hosted domain).
+    const shareBaseUrl = baseUrl;
     const appName = this.configService.get<string>('APP_NAME');
     const appDescription =
       'Self-hosted wardrobe organizer. Catalog clothes with photos, build outfits, and install as an offline PWA. Free and open-source. No subscription, no ads.';
@@ -45,6 +48,7 @@ export class ViewContextService {
     const context: Record<string, any> = {
       appName,
       siteUrl,
+      shareBaseUrl,
       baseUrl: req.url === '/' ? '' : req.url,
       authEnabled: this.configService.get<boolean>('AUTH_ENABLED'),
       signupsDisabled: this.configService.get<boolean>('DISABLE_REGISTRATION'),
