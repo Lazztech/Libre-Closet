@@ -79,7 +79,7 @@ export class WardrobeController {
     }
 
     const [garments, filters] = await Promise.all([
-      this.garmentService.findAll(userId, query, viewOwner),
+      this.garmentService.findAll(userId, query, viewOwner, i18n),
       this.garmentService.findAvailableFilters(viewOwner ?? userId),
     ]);
     const availableCategories = filters.categories.map((value) => ({
