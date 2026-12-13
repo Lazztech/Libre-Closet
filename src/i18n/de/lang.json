@@ -100,6 +100,8 @@
   "GARMENTS_IN_OUTFIT": "Kleidungsstücke in diesem Outfit",
   "ADD_PHOTO": "Foto hinzufügen",
   "TAKE_PHOTO": "Foto aufnehmen",
+  "ROTATE_LEFT": "Nach links drehen",
+  "ROTATE_RIGHT": "Nach rechts drehen",
   "UPDATE_PHOTO": "Foto aktualisieren",
   "BG_REMOVAL_TOGGLE": "Hintergrund automatisch entfernen",
   "REMOVING_BACKGROUND": "Hintergrund wird entfernt…",
