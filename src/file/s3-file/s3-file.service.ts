@@ -108,6 +108,7 @@ export class S3FileService extends FileService {
   async copyImage(
     sourceFileName: string,
     userId?: number,
+    rotation = 0,
   ): Promise<File | undefined> {
     let source: Readable | undefined;
     try {
@@ -119,6 +120,7 @@ export class S3FileService extends FileService {
 
     const newFileName = `${randomUUID()}.webp`;
     const transformer = sharp()
+      .rotate(rotation)
       .webp({ quality: 100 })
       .resize(1080, 1080, { fit: sharp.fit.inside });
     const passThrough = new Stream.PassThrough();

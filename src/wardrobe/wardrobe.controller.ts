@@ -414,6 +414,33 @@ export class WardrobeController {
     return reply.send();
   }
 
+  @Post(':id/photo/rotate')
+  async rotatePhoto(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('degrees') degrees: string | undefined,
+    @Req() req: FastifyRequest,
+    @Res() reply: FastifyReply,
+    @Query('ownerId') ownerId: string | undefined,
+  ) {
+    const userId = this.userId(req);
+    const viewOwner = ownerId ? parseInt(ownerId, 10) : undefined;
+
+    if (userId != null && viewOwner != null && viewOwner !== userId) {
+      const canManage = await this.shareService.canManage(userId, viewOwner);
+      if (!canManage) throw new ForbiddenException();
+    }
+
+    await this.garmentService.rotatePhoto(
+      id,
+      parseInt(degrees ?? '', 10),
+      viewOwner ?? userId,
+      userId,
+    );
+    const redirectSuffix = viewOwner ? `?ownerId=${viewOwner}` : '';
+    reply.header('HX-Redirect', `/wardrobe/${id}${redirectSuffix}`);
+    return reply.send();
+  }
+
   @Post(':id/archive')
   async archive(
     @Param('id', ParseIntPipe) id: number,

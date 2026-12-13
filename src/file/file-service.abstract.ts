@@ -41,6 +41,7 @@ export abstract class FileService implements FileServiceInterface {
   abstract copyImage(
     sourceFileName: string,
     userId?: number,
+    rotation?: number,
   ): Promise<File | undefined>;
   abstract delete(fileName: string): Promise<void>;
 
@@ -57,6 +58,32 @@ export abstract class FileService implements FileServiceInterface {
     stream.on('error', (err) => passThrough.destroy(err));
     transformer.on('error', (err) => passThrough.destroy(err));
     stream.pipe(transformer).pipe(passThrough);
+    await storePromise;
+  }
+
+  /**
+   * Stores a rotated copy of an existing nobg variant under the nobg name
+   * derived from `newOriginalFileName`. No-op if the source has no nobg variant.
+   */
+  async rotateNobgVariant(
+    sourceFileName: string,
+    newOriginalFileName: string,
+    rotation: number,
+  ): Promise<void> {
+    const source = await this.getNobgVariant(sourceFileName);
+    if (!source) return;
+    const transformer = sharp()
+      .rotate(rotation)
+      .webp({ quality: 100 })
+      .resize(1080, 1080, { fit: sharp.fit.inside });
+    const passThrough = new Stream.PassThrough();
+    const storePromise = this.store(
+      this.nobgFileName(newOriginalFileName),
+      passThrough,
+    );
+    source.on('error', (err) => passThrough.destroy(err));
+    transformer.on('error', (err) => passThrough.destroy(err));
+    source.pipe(transformer).pipe(passThrough);
     await storePromise;
   }
 
