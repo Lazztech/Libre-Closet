@@ -1,4 +1,6 @@
 import {
+  parseTemperatureUnit,
+  resolveTemperatureUnit,
   temperatureUnitFromAcceptLanguage,
   usesTwelveHourClock,
 } from './temperature-unit.util';
@@ -75,5 +77,24 @@ describe('usesTwelveHourClock', () => {
     expect(usesTwelveHourClock('')).toBe(false);
     expect(usesTwelveHourClock('*')).toBe(false);
     expect(usesTwelveHourClock(',,,')).toBe(false);
+  });
+});
+
+describe('resolveTemperatureUnit', () => {
+  it('prefers the explicit value over cookie and header', () => {
+    expect(resolveTemperatureUnit('celsius', 'fahrenheit', 'en-US')).toBe(
+      'celsius',
+    );
+  });
+
+  it('uses the cookie over the header', () => {
+    expect(resolveTemperatureUnit(undefined, 'celsius', 'en-US')).toBe(
+      'celsius',
+    );
+  });
+
+  it('ignores invalid values and falls back to the header', () => {
+    expect(resolveTemperatureUnit('kelvin', 'x', 'en-US')).toBe('fahrenheit');
+    expect(parseTemperatureUnit('kelvin')).toBeUndefined();
   });
 });

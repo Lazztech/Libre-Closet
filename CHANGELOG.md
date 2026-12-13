@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
-- ...
+- Calendar: added a °C/°F toggle for the weather forecast (remembered in a cookie), overriding the Accept-Language default (#157)
 
 ## 0.6.0 2026-10-5
 

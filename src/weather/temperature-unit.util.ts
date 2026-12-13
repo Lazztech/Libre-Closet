@@ -53,3 +53,29 @@ export function usesTwelveHourClock(
   const region = firstRegionSubtag(acceptLanguage);
   return region != null && FAHRENHEIT_REGIONS.has(region);
 }
+
+/** Cookie that stores an explicit temperature-unit choice. */
+export const TEMPERATURE_UNIT_COOKIE = 'temperature_unit';
+
+/** Narrows an arbitrary value to a TemperatureUnit, or undefined. */
+export function parseTemperatureUnit(
+  value: unknown,
+): TemperatureUnit | undefined {
+  return value === 'celsius' || value === 'fahrenheit' ? value : undefined;
+}
+
+/**
+ * Resolves the unit to display. An explicit choice (query parameter, then
+ * cookie) wins over the Accept-Language heuristic.
+ */
+export function resolveTemperatureUnit(
+  explicit: unknown,
+  stored: unknown,
+  acceptLanguage: string | undefined,
+): TemperatureUnit {
+  return (
+    parseTemperatureUnit(explicit) ??
+    parseTemperatureUnit(stored) ??
+    temperatureUnitFromAcceptLanguage(acceptLanguage)
+  );
+}
