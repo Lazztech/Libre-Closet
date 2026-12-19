@@ -5,7 +5,7 @@ import { OutfitSlot } from '../dal/entity/outfit.entity';
  * falling back to appending any linked garments not present in `slots`.
  */
 export function orderOutfitGarments<T extends { id: number }>(outfit: {
-  slots?: OutfitSlot[];
+  slots?: OutfitSlot[] | null;
   garments: { getItems(): T[] };
 }): T[] {
   const items = outfit.garments.getItems();
