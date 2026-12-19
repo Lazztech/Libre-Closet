@@ -16,6 +16,11 @@ import { MultipartFile } from '@fastify/multipart';
 import { CreateGarmentDto } from './dto/create-garment.dto';
 import { UpdateGarmentDto } from './dto/update-garment.dto';
 import { SearchGarmentDto } from './dto/search-garment.dto';
+import {
+  colorCondition,
+  keywordCondition,
+  parseColors,
+} from './garment-search.util';
 import { GarmentCategory } from './garment-category.enum';
 import { WardrobeShareService } from '../wardrobe-share/wardrobe-share.service';
 
@@ -53,27 +58,34 @@ export class GarmentService {
     return value;
   }
 
+  /** Enum categories whose localized label contains the keyword. */
+  private categoriesMatching(keyword?: string, i18n?: I18nContext): string[] {
+    if (!keyword || !i18n) return [];
+    const kw = keyword.trim().toLowerCase();
+    return (Object.values(GarmentCategory) as string[]).filter((value) =>
+      this.resolveCategoryLabel(value, i18n).toLowerCase().includes(kw),
+    );
+  }
+
   async findAll(
     userId?: number,
     dto: SearchGarmentDto = {},
     viewOwner?: number,
+    i18n?: I18nContext,
   ): Promise<Garment[]> {
     const normalizedSize = this.normalizeSize(dto.size);
+    const colors = parseColors(dto.color);
+    const matchingCategories = this.categoriesMatching(dto.keyword, i18n);
     const searchConditions: FilterQuery<Garment> = {
       ...(dto.category ? { category: dto.category } : {}),
-      ...(dto.color ? { color: dto.color } : {}),
+      ...(colors.length ? { $or: colors.map((c) => colorCondition(c)) } : {}),
       ...(normalizedSize ? { size: normalizedSize } : {}),
       ...(dto.archived !== 'true' ? { archived: false } : {}),
-      ...(dto.keyword
-        ? {
-            $or: [
-              { name: { $like: `%${dto.keyword}%` } },
-              { notes: { $like: `%${dto.keyword}%` } },
-              { brand: { $like: `%${dto.keyword}%` } },
-            ],
-          }
-        : {}),
     };
+    if (dto.keyword) {
+      const kw = keywordCondition(dto.keyword, matchingCategories);
+      searchConditions.$and = [...((searchConditions.$and as any[]) ?? []), kw];
+    }
 
     if (userId != null) {
       if (viewOwner != null && viewOwner !== userId) {
