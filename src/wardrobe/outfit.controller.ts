@@ -42,8 +42,12 @@ export class OutfitController {
   @Render('outfits/index')
   async index(@Req() req: FastifyRequest) {
     const outfits = (await this.outfitService.findAll(this.userId(req))).map(
-      (outfit) =>
-        Object.assign(outfit, { garments: orderOutfitGarments(outfit) }),
+      (outfit) => ({
+        id: outfit.id,
+        name: outfit.name,
+        notes: outfit.notes,
+        garments: orderOutfitGarments(outfit),
+      }),
     );
     return { outfits };
   }
