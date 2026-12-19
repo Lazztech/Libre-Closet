@@ -21,6 +21,7 @@ import {
 } from '../weather/dto/weather-forecast.dto';
 import { TemperatureUnit } from '../weather/temperature-unit.util';
 import { weatherCodeToDescription } from '../weather/weathercode.util';
+import { orderOutfitGarments } from './outfit-order.util';
 
 @Injectable()
 export class CalendarService {
@@ -424,8 +425,7 @@ export class CalendarService {
           : null,
         entries: day.entries.map((entry, entryIndex) => {
           const outfit = entry.outfit.unwrap();
-          const garmentPhotos = outfit.garments
-            .getItems()
+          const garmentPhotos = orderOutfitGarments(outfit)
             .map((g) => g.photo?.fileName ?? null)
             .filter((f): f is string => f !== null);
           return {
