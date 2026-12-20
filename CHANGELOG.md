@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - ...
 
+## 0.7.0 2026-12-19
+
+#### Added
+
+- Garment color multi-select picker with translated color names in all 7 languages (#153)
+- Expanded Danish translations for landing copy and form validation (#152)
+
+#### Fixed
+
+- Pinned Playwright CI jobs to ubuntu-24.04 runner (#175)
+
 ## 0.6.0 2026-10-5
 
 #### Added
