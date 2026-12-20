@@ -9,6 +9,6 @@
     "public",
     "**/mikro-orm.*.cli-config.*",
     "views",
-    "**/playwright.config.ts",
+    "**/playwright.config.ts"
   ]
 }

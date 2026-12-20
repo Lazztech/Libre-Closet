@@ -1,14 +1,14 @@
 /* Used by the npm run build:tailwind script to "compile" tailwind usage into a static, pruned down css output
 that only contains the relivant tailwind code used in the application source. This is to minimize the bundle size
 and response bandwidth/latency. */
-@import "tailwindcss";
+@import 'tailwindcss';
 @plugin "daisyui";
 
 /* https://stackoverflow.com/questions/2989263/disable-auto-zoom-in-input-text-tag-safari-on-iphone */
 @supports (-webkit-overflow-scrolling: touch) {
-    input {
-        font-size: 16px;
-    }
+  input {
+    font-size: 16px;
+  }
 }
 
 .navbar {
@@ -20,17 +20,49 @@ and response bandwidth/latency. */
 }
 
 /* ── Calendar: outfit chip colors (outfit.id % 6) ─────────────────────── */
-.chip-0 { background-color: color-mix(in oklch, var(--color-primary)   20%, transparent); color: var(--color-primary);   }
-.chip-1 { background-color: color-mix(in oklch, var(--color-secondary) 20%, transparent); color: var(--color-secondary); }
-.chip-2 { background-color: color-mix(in oklch, var(--color-accent)    20%, transparent); color: var(--color-accent);    }
-.chip-3 { background-color: color-mix(in oklch, var(--color-info)      20%, transparent); color: var(--color-info);      }
-.chip-4 { background-color: color-mix(in oklch, var(--color-success)   20%, transparent); color: var(--color-success);   }
-.chip-5 { background-color: color-mix(in oklch, var(--color-warning)   20%, transparent); color: var(--color-warning);   }
+.chip-0 {
+  background-color: color-mix(in oklch, var(--color-primary) 20%, transparent);
+  color: var(--color-primary);
+}
+.chip-1 {
+  background-color: color-mix(
+    in oklch,
+    var(--color-secondary) 20%,
+    transparent
+  );
+  color: var(--color-secondary);
+}
+.chip-2 {
+  background-color: color-mix(in oklch, var(--color-accent) 20%, transparent);
+  color: var(--color-accent);
+}
+.chip-3 {
+  background-color: color-mix(in oklch, var(--color-info) 20%, transparent);
+  color: var(--color-info);
+}
+.chip-4 {
+  background-color: color-mix(in oklch, var(--color-success) 20%, transparent);
+  color: var(--color-success);
+}
+.chip-5 {
+  background-color: color-mix(in oklch, var(--color-warning) 20%, transparent);
+  color: var(--color-warning);
+}
 
 /* ── Calendar: mini calendar cell states ──────────────────────────────── */
-.cal-today    { background-color: var(--color-primary); color: var(--color-primary-content); font-weight: 700; }
-.cal-in-week  { color: var(--color-primary); background-color: color-mix(in oklch, var(--color-primary) 12%, transparent); font-weight: 600; }
-.cal-out-month { color: color-mix(in oklch, var(--color-base-content) 25%, transparent); }
+.cal-today {
+  background-color: var(--color-primary);
+  color: var(--color-primary-content);
+  font-weight: 700;
+}
+.cal-in-week {
+  color: var(--color-primary);
+  background-color: color-mix(in oklch, var(--color-primary) 12%, transparent);
+  font-weight: 600;
+}
+.cal-out-month {
+  color: color-mix(in oklch, var(--color-base-content) 25%, transparent);
+}
 /* 
  * pulltorefresh.js styling to pin refresh UI elements
  * under navbar and match the daisyui theme  
@@ -63,7 +95,8 @@ body {
   isolation: isolate;
   width: 100%;
   min-width: 0;
-  border: 1px solid color-mix(in oklch, var(--color-base-content) 20%, transparent);
+  border: 1px solid
+    color-mix(in oklch, var(--color-base-content) 20%, transparent);
   border-radius: var(--radius-field);
   background: var(--color-base-100);
 }
@@ -118,7 +151,8 @@ body {
   padding: 0.125rem 0.375rem 0.125rem 0.5rem;
   border-radius: var(--radius-selector, 1.9rem);
   background: var(--color-base-200);
-  border: 1px solid color-mix(in oklch, var(--color-base-content) 15%, transparent);
+  border: 1px solid
+    color-mix(in oklch, var(--color-base-content) 15%, transparent);
   color: var(--color-base-content);
   line-height: 1.4;
   min-width: 0;
@@ -136,7 +170,8 @@ body {
   min-width: 1.75rem;
   min-height: 1.4rem;
   margin: -0.125rem -0.375rem -0.125rem 0;
-  border-radius: 0 var(--radius-selector, 1.9rem) var(--radius-selector, 1.9rem) 0;
+  border-radius: 0 var(--radius-selector, 1.9rem) var(--radius-selector, 1.9rem)
+    0;
   background: color-mix(in oklch, var(--color-base-content) 10%, transparent);
   align-self: stretch;
 }
@@ -168,9 +203,11 @@ body {
   right: 0;
   top: calc(100% + 0.25rem);
   z-index: 30;
-  border: 1px solid color-mix(in oklch, var(--color-base-content) 20%, transparent);
+  border: 1px solid
+    color-mix(in oklch, var(--color-base-content) 20%, transparent);
   border-radius: 0 0 var(--radius-field) var(--radius-field);
-  box-shadow: 0 4px 12px color-mix(in oklch, var(--color-base-content) 10%, transparent);
+  box-shadow: 0 4px 12px
+    color-mix(in oklch, var(--color-base-content) 10%, transparent);
   background: var(--color-base-100);
   max-height: 260px;
   overflow-y: auto;
@@ -182,7 +219,8 @@ body {
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  border: 1px solid color-mix(in oklch, var(--color-base-content) 20%, transparent);
+  border: 1px solid
+    color-mix(in oklch, var(--color-base-content) 20%, transparent);
   border-radius: var(--radius-field);
   padding: 0.25rem 0.5rem;
   background: var(--color-base-200);
@@ -217,7 +255,7 @@ body {
   background: var(--color-base-200);
 }
 
-.ms-option input[type="checkbox"] {
+.ms-option input[type='checkbox'] {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
@@ -240,25 +278,54 @@ body {
   max-width: 0.75rem;
   max-height: 0.75rem;
   border-radius: 50%;
-  border: 1px solid color-mix(in oklch, var(--color-base-content) 20%, transparent);
+  border: 1px solid
+    color-mix(in oklch, var(--color-base-content) 20%, transparent);
   flex-shrink: 0;
 }
 
 /* Known enum colors — CSS color names work directly */
-.ms-swatch--red    { background: red; }
-.ms-swatch--pink   { background: pink; }
-.ms-swatch--orange { background: orange; }
-.ms-swatch--yellow { background: yellow; }
-.ms-swatch--green  { background: green; }
-.ms-swatch--blue   { background: blue; }
-.ms-swatch--purple { background: purple; }
-.ms-swatch--black  { background: black; }
-.ms-swatch--white  { background: white; }
-.ms-swatch--grey   { background: grey; }
-.ms-swatch--beige  { background: beige; }
-.ms-swatch--brown  { background: brown; }
-.ms-swatch--gold   { background: gold; }
-.ms-swatch--silver { background: silver; }
+.ms-swatch--red {
+  background: red;
+}
+.ms-swatch--pink {
+  background: pink;
+}
+.ms-swatch--orange {
+  background: orange;
+}
+.ms-swatch--yellow {
+  background: yellow;
+}
+.ms-swatch--green {
+  background: green;
+}
+.ms-swatch--blue {
+  background: blue;
+}
+.ms-swatch--purple {
+  background: purple;
+}
+.ms-swatch--black {
+  background: black;
+}
+.ms-swatch--white {
+  background: white;
+}
+.ms-swatch--grey {
+  background: grey;
+}
+.ms-swatch--beige {
+  background: beige;
+}
+.ms-swatch--brown {
+  background: brown;
+}
+.ms-swatch--gold {
+  background: gold;
+}
+.ms-swatch--silver {
+  background: silver;
+}
 .ms-swatch--pattern {
   background: repeating-linear-gradient(
     45deg,
@@ -290,7 +357,8 @@ body {
   cursor: pointer;
   font-size: 0.875rem;
   color: var(--color-primary);
-  border-top: 1px solid color-mix(in oklch, var(--color-base-content) 10%, transparent);
+  border-top: 1px solid
+    color-mix(in oklch, var(--color-base-content) 10%, transparent);
   margin-top: 0.25rem;
 }
 
@@ -300,7 +368,8 @@ body {
 
 /* Footer */
 .ms-footer {
-  border-top: 1px solid color-mix(in oklch, var(--color-base-content) 10%, transparent);
+  border-top: 1px solid
+    color-mix(in oklch, var(--color-base-content) 10%, transparent);
   padding: 0.375rem 0.75rem;
   display: flex;
   justify-content: space-between;
@@ -322,7 +391,10 @@ body {
   font-weight: 600;
   line-height: 1;
   padding: 0.25rem 0.5rem;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .ms-clear:hover {
@@ -345,6 +417,7 @@ body {
 
 @supports (color: color-mix(in lab, red, red)) {
   .color-ms:focus-within {
-    box-shadow: 0 1px color-mix(in oklab, var(--input-color) calc(var(--depth) * 10%), #0000);
+    box-shadow: 0 1px
+      color-mix(in oklab, var(--input-color) calc(var(--depth) * 10%), #0000);
   }
 }

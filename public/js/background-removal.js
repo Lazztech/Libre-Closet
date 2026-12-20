@@ -12,7 +12,8 @@
 
 let activeProgressHandler = null;
 
-export const isBgRemovalEnabled = () => localStorage.getItem('bgRemovalEnabled') !== 'false';
+export const isBgRemovalEnabled = () =>
+  localStorage.getItem('bgRemovalEnabled') !== 'false';
 
 const config = {
   publicPath: location.origin + '/bg-removal-models/',
@@ -210,7 +211,9 @@ export const wireUpEditMaskBtn = async (fileName, garmentId) => {
       // Square-pad the original to match the layout used during initial upload,
       // so the restore brush samples from the correct pixel positions.
       const squaredBlob = await squarePadBlob(origBlob);
-      const squaredFile = new File([squaredBlob], fileName, { type: 'image/png' });
+      const squaredFile = new File([squaredBlob], fileName, {
+        type: 'image/png',
+      });
 
       const editedBlob = await openMaskEditor(squaredFile, nobgBlob);
 
@@ -218,8 +221,14 @@ export const wireUpEditMaskBtn = async (fileName, garmentId) => {
       if (editedBlob === nobgBlob) return;
 
       const formData = new FormData();
-      formData.append('nobgPhoto', new File([editedBlob], 'nobg.webp', { type: 'image/webp' }));
-      await fetch(`/wardrobe/${garmentId}/nobg`, { method: 'POST', body: formData });
+      formData.append(
+        'nobgPhoto',
+        new File([editedBlob], 'nobg.webp', { type: 'image/webp' }),
+      );
+      await fetch(`/wardrobe/${garmentId}/nobg`, {
+        method: 'POST',
+        body: formData,
+      });
 
       // Display the edited result directly from the in-memory blob — avoids
       // any browser cache serving the old nobg image after the POST.
