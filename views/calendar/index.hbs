@@ -116,6 +116,7 @@
           class="ml-auto flex items-center gap-1 px-1.5 py-0.5 -mr-1.5 rounded-full cursor-pointer hover:bg-base-100/50 transition-colors"
           hx-get="{{this.weather.detailsUrl}}"
           hx-target="#weather-modal-container"
+          hx-select="unset"
           hx-swap="innerHTML"
           aria-haspopup="dialog"
           aria-label="{{this.weather.label}}"
@@ -193,6 +194,7 @@
             class="shrink-0"
             hx-post="/calendar/{{this.id}}/worn"
             hx-target="this"
+            hx-select="unset"
             hx-swap="outerHTML"
           >
             <input type="hidden" name="week" value="{{../dateParam}}" />

@@ -63,7 +63,7 @@
           _="on click
              set cat to the value of #add-row-input
              if cat is not ''
-               js(cat) htmx.ajax('GET', '/outfits/row-fragment?category=' + encodeURIComponent(cat), {target: '#outfit-rows-list', swap: 'beforeend'}) end
+               js(cat) htmx.ajax('GET', '/outfits/row-fragment?category=' + encodeURIComponent(cat), {target: '#outfit-rows-list', select: 'unset', swap: 'beforeend'}) end
                set the value of #add-row-input to ''
              end"
         >
