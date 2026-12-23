@@ -66,22 +66,45 @@ export class OutfitService {
     return outfit;
   }
 
+  /**
+   * Loads only the garments the caller owns (ownerless ones when auth is off)
+   * and nulls out any slot that references a garment outside that set, so an
+   * outfit can never expose another user's garments.
+   */
+  private async resolveOwnedSlots(
+    slots: OutfitSlot[] | undefined,
+    userId?: number,
+  ): Promise<{ slots: OutfitSlot[] | undefined; garments: Garment[] }> {
+    if (!slots) return { slots, garments: [] };
+    const garmentIds = slots
+      .map((s) => s.garmentId)
+      .filter((id): id is number => id != null);
+    if (!garmentIds.length) return { slots, garments: [] };
+
+    const garments = await this.garmentRepository.find({
+      id: { $in: garmentIds },
+      owner: userId != null ? { id: userId } : null,
+    });
+    const ownedIds = new Set(garments.map((g) => g.id));
+    return {
+      slots: slots.map((s) =>
+        s.garmentId != null && !ownedIds.has(s.garmentId)
+          ? { ...s, garmentId: null }
+          : s,
+      ),
+      garments,
+    };
+  }
+
   async create(dto: CreateOutfitDto, userId?: number): Promise<Outfit> {
+    const { slots, garments } = await this.resolveOwnedSlots(dto.slots, userId);
     const outfit = this.outfitRepository.create({
       name: dto.name,
       notes: dto.notes,
-      slots: dto.slots,
+      slots,
     });
 
-    const garmentIds =
-      dto.slots
-        ?.map((s) => s.garmentId)
-        .filter((id): id is number => id !== null) ?? [];
-
-    if (garmentIds.length) {
-      const garments = await this.garmentRepository.find({
-        id: { $in: garmentIds },
-      });
+    if (garments.length) {
       outfit.garments.set(garments);
     }
 
@@ -101,20 +124,16 @@ export class OutfitService {
   ): Promise<Outfit> {
     const outfit = await this.findOne(id, userId);
 
+    const resolved = await this.resolveOwnedSlots(dto.slots, userId);
+
     wrap(outfit).assign({
       name: dto.name ?? outfit.name,
       notes: dto.notes ?? outfit.notes,
-      slots: dto.slots ?? outfit.slots,
+      slots: resolved.slots ?? outfit.slots,
     });
 
     if (dto.slots !== undefined) {
-      const garmentIds = dto.slots
-        .map((s) => s.garmentId)
-        .filter((id): id is number => id !== null);
-      const garments = await this.garmentRepository.find({
-        id: { $in: garmentIds },
-      });
-      outfit.garments.set(garments);
+      outfit.garments.set(resolved.garments);
     }
 
     await this.outfitRepository.getEntityManager().flush();
