@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - ...
 
+## 0.6.1 2026-12-20
+
+#### Added
+
+- Expanded Danish translations for landing copy and form validation (#152)
+
+#### Fixed
+
+- Garment colors were not translated; color picker now shows localized color names in all 7 languages (#153)
+- Pinned Playwright CI jobs to ubuntu-24.04 runner (#175)
+
+## 0.6.0 2026-10-5
+
+#### Added
+
+- Weather on calendar page for aiding in outfit scheduling
+- Danish language support
+
+#### Fixed
+
+- Bug in v0.4.0 migration that lost outfit_garments table data
+- Missing closing div tag
+
 ## 0.5.1 - 2026-09-10
 
 #### Added
