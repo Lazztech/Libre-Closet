@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## 0.6.2 2026-12-24
+
+#### Added
+
 - Calendar: added a °C/°F toggle for the weather forecast (remembered in a cookie), overriding the Accept-Language default (#157)
+- Garment page: rotate the photo left or right (#141)
+
+#### Fixed
+
+- Stop HTMX nesting the full page inside auth forms (#145)
+- Default the htmx target to main globally so swaps update the correct region (#145)
+- Filter modal radios are focusable and visible to screen readers (#137)
 
 ## 0.6.1 2026-12-20
 
