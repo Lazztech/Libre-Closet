@@ -231,6 +231,8 @@ export class CalendarService {
       nextMonthParam,
       prevMonthWeekParam,
       nextMonthWeekParam,
+      unitIsCelsius: temperatureUnit === 'celsius',
+      unitIsFahrenheit: temperatureUnit === 'fahrenheit',
     };
   }
   /**

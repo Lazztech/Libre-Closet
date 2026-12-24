@@ -89,6 +89,22 @@
             {{/each}}
           </tbody>
         </table>
+        <div
+          class="join mt-2 flex justify-center"
+          role="group"
+          aria-label="{{t 'lang.WEATHER_TEMP_UNIT_C'}} / {{t 'lang.WEATHER_TEMP_UNIT_F'}}"
+        >
+          <a
+            href="/calendar?week={{weekParam}}&unit=celsius"
+            class="join-item btn btn-xs {{#if unitIsCelsius}}btn-primary{{else}}btn-ghost{{/if}}"
+            >{{t 'lang.WEATHER_TEMP_UNIT_C'}}</a
+          >
+          <a
+            href="/calendar?week={{weekParam}}&unit=fahrenheit"
+            class="join-item btn btn-xs {{#if unitIsFahrenheit}}btn-primary{{else}}btn-ghost{{/if}}"
+            >{{t 'lang.WEATHER_TEMP_UNIT_F'}}</a
+          >
+        </div>
       </div>
     </div>
 
