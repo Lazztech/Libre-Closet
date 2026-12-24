@@ -29,7 +29,7 @@
              set newIdx to idx - 1
              if newIdx < 0 then set newIdx to cnt end
            end
-           js(me, newIdx) htmx.ajax('GET', '/outfits/row-fragment?category=' + encodeURIComponent(me.dataset.category) + '&index=' + newIdx, {target: me, swap: 'outerHTML'}) end
+           js(me, newIdx) htmx.ajax('GET', '/outfits/row-fragment?category=' + encodeURIComponent(me.dataset.category) + '&index=' + newIdx, {target: me, select: 'unset', swap: 'outerHTML'}) end
          end
        end"
 >
@@ -60,6 +60,7 @@
     class="btn btn-ghost btn-sm btn-circle shrink-0"
     hx-get="/outfits/row-fragment?category={{uri row.value}}&index={{row.prevIndex}}"
     hx-target="closest .outfit-row"
+    hx-select="unset"
     hx-swap="outerHTML"
   >
     &#8249;
@@ -118,6 +119,7 @@
     class="btn btn-ghost btn-sm btn-circle shrink-0"
     hx-get="/outfits/row-fragment?category={{uri row.value}}&index={{row.nextIndex}}"
     hx-target="closest .outfit-row"
+    hx-select="unset"
     hx-swap="outerHTML"
   >
     &#8250;

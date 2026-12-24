@@ -1,7 +1,7 @@
 {{>navbar}}
 
 <main class="flex flex-col justify-center items-center h-full">
-  <form hx-post="/auth/reset-code" hx-target="main" hx-select="main" hx-swap="outerHTML" hx-indicator="#loading" hx-trigger="submit">
+  <form hx-post="/auth/reset-code" hx-indicator="#loading" hx-trigger="submit">
     <fieldset
       class="fieldset bg-base-200 border-base-300 rounded-box w-xs border p-4"
       hx-post="/auth/validate/reset-code"

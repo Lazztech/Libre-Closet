@@ -39,9 +39,10 @@ https://nestjs-i18n.com/quick-start --}}
 
     {{!-- https://htmx.org/reference/#config --}} {{!--
     https://htmx.org/attributes/hx-swap/#modifiers --}}
-    <meta name="htmx-config" content='{"globalViewTransitions": "true"}' />
-    {{!-- https://htmx.org/quirks/#attribute-inheritance --}}
-    <meta name="htmx-config" content='{"disableInheritance":true}' />
+    <meta
+      name="htmx-config"
+      content='{"globalViewTransitions": true, "disableInheritance": true}'
+    />
 
     <title>
       {{#if pageTitle}}{{pageTitle}}{{else}}{{appName}} — Free Self-Hosted
@@ -84,7 +85,19 @@ https://nestjs-i18n.com/quick-start --}}
   user experience where the body gets swapped out without a full page reload
   similar to a SPA. https://htmx.org/attributes/hx-boost/
   https://htmx.org/quirks/#some-people-don-t-like-hx-boost }}
-  <body hx-boost="true" hx-ext="sse" class="h-screen flex flex-col">
+
+  {{! Global htmx defaults target <main> and select it from full-page
+  responses. Elements with their own hx-target/hx-select/hx-swap override
+  these. hx-inherit is required because disableInheritance is enabled. }}
+  <body
+    hx-boost="true"
+    hx-ext="sse"
+    hx-inherit="hx-boost hx-target hx-select hx-swap"
+    hx-target="main"
+    hx-select="main"
+    hx-swap="outerHTML"
+    class="h-screen flex flex-col"
+  >
     {{! Caution: Triple brackets in handlebarsjs disables auto-escaping and may
     pose a XSS risk with HTMX. However the exception to this rule is when
     loading hbs rendered content which is pre-santized by the handlebars
@@ -174,5 +187,32 @@ https://nestjs-i18n.com/quick-start --}}
       var pwaInstall = document.getElementById('pwa-install');
     </script>
     {{/if}}
+    <script>
+      // Keep hx-boost navigation swapping the whole body so navbar/dock state
+      // and page scripts outside <main> still update. Elements with explicit
+      // htmx verbs inherit the global <main> targeting instead.
+      document.addEventListener('htmx:afterProcessNode', (event) => {
+        const elt = event.detail.elt;
+        if (!(elt instanceof Element)) return;
+        if (elt.getAttribute('hx-boost') === 'false') return;
+        if (!elt.matches('a[href], form')) return;
+        if (
+          ['get', 'post', 'put', 'patch', 'delete'].some((verb) =>
+            elt.hasAttribute('hx-' + verb),
+          )
+        ) {
+          return;
+        }
+        if (!elt.hasAttribute('hx-target')) {
+          elt.setAttribute('hx-target', 'body');
+        }
+        if (!elt.hasAttribute('hx-select')) {
+          elt.setAttribute('hx-select', 'unset');
+        }
+        if (!elt.hasAttribute('hx-swap')) {
+          elt.setAttribute('hx-swap', 'innerHTML');
+        }
+      });
+    </script>
   </body>
 </html>
