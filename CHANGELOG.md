@@ -42,6 +42,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Outfit garments ordering: honor user custom drag-and-drop slot arrangement across outfit show, card, and share views, while retaining wear priority CATEGORY_SORT_ORDER by default
 - Expand outfit row drag handle affordance to include category labels alongside the drag icon with grab cursor styling
 
+## 0.6.1 2026-12-20
+
+#### Added
+
+- Expanded Danish translations for landing copy and form validation (#152)
+
+#### Fixed
+
+- Garment colors were not translated; color picker now shows localized color names in all 7 languages (#153)
+- Pinned Playwright CI jobs to ubuntu-24.04 runner (#175)
+
 ## 0.6.0 2026-10-5
 
 #### Added

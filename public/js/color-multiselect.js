@@ -47,7 +47,7 @@
         pill.innerHTML =
           swatch(cb.value) +
           '<span class="capitalize">' +
-          cb.value +
+          (cb.dataset.label || cb.value) +
           '</span>' +
           '<span class="ms-pill-remove badge badge-sm badge-neutral" data-val="' +
           cb.value +

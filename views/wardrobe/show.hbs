@@ -263,7 +263,7 @@
               {{else}}
               <span class="ms-swatch ms-swatch--{{this.swatchClass}}"></span>
               {{/if}}
-              <span class="capitalize">{{this.name}}</span>
+              <span class="capitalize">{{#if this.label}}{{this.label}}{{else}}{{this.name}}{{/if}}</span>
             </span>
             {{/each}}
           {{else}}

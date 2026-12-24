@@ -108,7 +108,7 @@
     {{#if search.color}}
     <a href="/wardrobe?keyword={{search.keyword}}&category={{search.category}}&subCategory={{search.subCategory}}&size={{search.size}}&season={{search.season}}&occasion={{search.occasion}}&rating={{search.rating}}&archived={{search.archived}}{{#if search.sortBy}}&sortBy={{search.sortBy}}{{/if}}{{#if search.sortOrder}}&sortOrder={{search.sortOrder}}{{/if}}{{#if viewOwner}}&ownerId={{viewOwner}}{{/if}}"
       class="badge badge-secondary badge-sm gap-1 cursor-pointer capitalize no-underline">
-      {{search.color}} &times;
+      {{searchColorLabel}} &times;
     </a>
     {{/if}}
     {{#if search.size}}
@@ -178,7 +178,7 @@
       <div class="flex flex-wrap gap-2">
         {{#each availableCategories}}
         <label class="cursor-pointer">
-          <input type="radio" name="modal-category" value="{{this.value}}" class="hidden peer"
+          <input type="radio" name="modal-category" value="{{this.value}}" class="sr-only peer"
             {{#ifEquals this.value ../search.category}}checked{{/ifEquals}}>
           <span class="badge badge-outline peer-checked:badge-primary capitalize select-none">{{this.label}}</span>
         </label>
@@ -206,9 +206,9 @@
       <div class="flex flex-wrap gap-2">
         {{#each colors}}
         <label class="cursor-pointer">
-          <input type="radio" name="modal-color" value="{{this}}" class="hidden peer"
-            {{#ifEquals this ../search.color}}checked{{/ifEquals}}>
-          <span class="badge badge-outline peer-checked:badge-secondary capitalize select-none">{{this}}</span>
+          <input type="radio" name="modal-color" value="{{this.value}}" class="sr-only peer"
+            {{#ifEquals this.value ../search.color}}checked{{/ifEquals}}>
+          <span class="badge badge-outline peer-checked:badge-secondary capitalize select-none">{{this.label}}</span>
         </label>
         {{/each}}
       </div>
@@ -221,7 +221,7 @@
       <div class="flex flex-wrap gap-2">
         {{#each availableSizes}}
         <label class="cursor-pointer">
-          <input type="radio" name="modal-size" value="{{this}}" class="hidden peer"
+          <input type="radio" name="modal-size" value="{{this}}" class="sr-only peer"
             {{#ifEquals this ../search.size}}checked{{/ifEquals}}>
           <span class="badge badge-outline peer-checked:badge-accent select-none">{{this}}</span>
         </label>

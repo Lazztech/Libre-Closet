@@ -1,7 +1,10 @@
 <script>
   window.KNOWN_COLORS = new Set([
+    {{#each colorValues}}
+    "{{this}}".toLowerCase(),
+    {{/each}}
     {{#each colors}}
-    {{#if this.name}}"{{this.name}}".toLowerCase(),{{else}}"{{this}}".toLowerCase(),{{/if}}
+    {{#if this.name}}"{{this.name}}".toLowerCase(),{{else if this.value}}"{{this.value}}".toLowerCase(),{{else}}"{{this}}".toLowerCase(),{{/if}}
     {{/each}}
   ]);
   window.COLOR_MAP = {
@@ -34,15 +37,15 @@
             {{#each colors}}
             <label class="ms-option">
               {{#if this.name}}
-              <input type="checkbox" name="color" value="{{this.name}}"
+              <input type="checkbox" name="color" value="{{this.name}}" data-label="{{#if this.label}}{{this.label}}{{else}}{{this.name}}{{/if}}"
                 {{#ifInArray this.name ../garment.color}}checked{{/ifInArray}}>
               <span class="ms-swatch" style="background: {{this.hex}}; display: inline-block;"></span>
-              <span class="capitalize">{{this.name}}</span>
+              <span class="capitalize">{{#if this.label}}{{this.label}}{{else}}{{this.name}}{{/if}}</span>
               {{else}}
-              <input type="checkbox" name="color" value="{{this}}"
-                {{#ifInArray this ../garment.color}}checked{{/ifInArray}}>
-              <span class="ms-swatch ms-swatch--{{this}}"></span>
-              <span class="capitalize">{{this}}</span>
+              <input type="checkbox" name="color" value="{{this.value}}" data-label="{{this.label}}"
+                {{#ifInArray this.value ../garment.color}}checked{{/ifInArray}}>
+              <span class="ms-swatch ms-swatch--{{this.value}}"></span>
+              <span class="capitalize">{{this.label}}</span>
               {{/if}}
             </label>
             {{/each}}

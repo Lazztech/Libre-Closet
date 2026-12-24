@@ -50,17 +50,27 @@ export class WardrobeController {
     return (req['user'] as Payload | undefined)?.userId;
   }
 
-  private getPropertiesFormContext() {
+  private getPropertiesFormContext(i18n: I18nContext) {
     return {
       seasons: SEASONS,
       occasions: OCCASIONS,
-      colors: COLORS,
+      colors: COLORS.map((c) => ({
+        ...c,
+        label: this.garmentService.resolveColorLabel(c.name, i18n),
+      })),
       prints: GARMENT_PRINT,
       looks: GARMENT_LOOK,
       fits: GARMENT_FITS,
       subcategoriesByCategory: SUBCATEGORIES_BY_CATEGORY,
       subcategoriesJson: JSON.stringify(SUBCATEGORIES_BY_CATEGORY),
     };
+  }
+
+  private colorOptions(i18n: I18nContext) {
+    return (Object.values(GarmentColor) as string[]).map((value) => ({
+      value,
+      label: this.garmentService.resolveColorLabel(value, i18n),
+    }));
   }
 
   @Get()
@@ -184,7 +194,8 @@ export class WardrobeController {
       availableCategories,
       availableSubCategories: filters.subCategories,
       subcategoriesJson: JSON.stringify(SUBCATEGORIES_BY_CATEGORY),
-      colors: Object.values(GarmentColor),
+      colors: this.colorOptions(i18n),
+      colorValues: Object.values(GarmentColor),
       availableSizes: filters.sizes,
       availableSeasons: SEASONS.map((s) => s.name),
       availableOccasions: OCCASIONS.map((o) => o.name),
@@ -194,6 +205,9 @@ export class WardrobeController {
       currentSortOrder,
       activeSortLabel,
       sortPropertyOptions,
+      searchColorLabel: query.color
+        ? this.garmentService.resolveColorLabel(query.color, i18n)
+        : null,
       sharedWardrobes,
       viewOwner: viewOwner ?? null,
       canEdit,
@@ -228,10 +242,10 @@ export class WardrobeController {
       }));
     return {
       categories,
-      colors: Object.values(GarmentColor),
+      colorValues: Object.values(GarmentColor),
       garment: null,
       viewOwner,
-      ...this.getPropertiesFormContext(),
+      ...this.getPropertiesFormContext(i18n),
     };
   }
 
@@ -414,6 +428,7 @@ export class WardrobeController {
           const item = LOOKUPS.colorsByName.get(name.toLowerCase());
           return {
             name,
+            label: this.garmentService.resolveColorLabel(name, i18n),
             hex: item?.hex,
             swatchClass: item ? undefined : name.toLowerCase(),
           };
@@ -426,6 +441,7 @@ export class WardrobeController {
         i18n,
       ),
       colorsList,
+      colorsLabel: this.garmentService.resolveColorLabels(garment.color, i18n),
       wearsCount,
       costPerWear,
       seasonsList:
@@ -495,10 +511,10 @@ export class WardrobeController {
     return {
       garment,
       categories,
-      colors: COLORS,
+      colorValues: Object.values(GarmentColor),
       customColors,
       viewOwner: viewOwner ?? null,
-      ...this.getPropertiesFormContext(),
+      ...this.getPropertiesFormContext(i18n),
     };
   }
 
@@ -531,9 +547,9 @@ export class WardrobeController {
       isClone: true,
       cloneName: garment.name ? `${garment.name} (cloned)` : undefined,
       categories,
-      colors: COLORS,
+      colorValues: Object.values(GarmentColor),
       viewOwner: viewOwner ?? null,
-      ...this.getPropertiesFormContext(),
+      ...this.getPropertiesFormContext(i18n),
     };
   }
 

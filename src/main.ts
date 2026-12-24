@@ -169,13 +169,6 @@ async function bootstrap() {
       return arr.includes(item) ? options.fn(this) : options.inverse(this);
     },
   );
-  hbs.registerHelper('formatColors', function (value: unknown) {
-    if (!value || typeof value !== 'string') return '';
-    return value
-      .split(',')
-      .map((s) => s.trim())
-      .join(', ');
-  });
   hbs.registerHelper('renderColorSwatches', function (value: unknown) {
     if (!value || typeof value !== 'string') return '';
     const names = value
