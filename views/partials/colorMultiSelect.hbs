@@ -1,5 +1,17 @@
 <script>
-  window.KNOWN_COLORS = new Set({{{json colorValues}}});
+  window.KNOWN_COLORS = new Set([
+    {{#each colorValues}}
+    "{{this}}".toLowerCase(),
+    {{/each}}
+    {{#each colors}}
+    {{#if this.name}}"{{this.name}}".toLowerCase(),{{else if this.value}}"{{this.value}}".toLowerCase(),{{else}}"{{this}}".toLowerCase(),{{/if}}
+    {{/each}}
+  ]);
+  window.COLOR_MAP = {
+    {{#each colors}}
+    {{#if this.name}}["{{this.name}}".toLowerCase()]: "{{this.hex}}",{{/if}}
+    {{/each}}
+  };
 </script>
 <div class="form-control w-full min-w-0">
   <label class="label">
@@ -24,10 +36,17 @@
           <div class="ms-options">
             {{#each colors}}
             <label class="ms-option">
+              {{#if this.name}}
+              <input type="checkbox" name="color" value="{{this.name}}" data-label="{{#if this.label}}{{this.label}}{{else}}{{this.name}}{{/if}}"
+                {{#ifInArray this.name ../garment.color}}checked{{/ifInArray}}>
+              <span class="ms-swatch" style="background: {{this.hex}}; display: inline-block;"></span>
+              <span class="capitalize">{{#if this.label}}{{this.label}}{{else}}{{this.name}}{{/if}}</span>
+              {{else}}
               <input type="checkbox" name="color" value="{{this.value}}" data-label="{{this.label}}"
                 {{#ifInArray this.value ../garment.color}}checked{{/ifInArray}}>
               <span class="ms-swatch ms-swatch--{{this.value}}"></span>
               <span class="capitalize">{{this.label}}</span>
+              {{/if}}
             </label>
             {{/each}}
 
