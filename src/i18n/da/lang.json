@@ -100,6 +100,8 @@
   "GARMENTS_IN_OUTFIT": "Tøj i dette outfit",
   "ADD_PHOTO": "Tilføj billede",
   "TAKE_PHOTO": "Tag billede",
+  "ROTATE_LEFT": "Roter til venstre",
+  "ROTATE_RIGHT": "Roter til højre",
   "UPDATE_PHOTO": "Opdater billede",
   "GARMENT_SAVED": "Tøj gemt!",
   "PHOTO_SAVED": "Billede gemt!",

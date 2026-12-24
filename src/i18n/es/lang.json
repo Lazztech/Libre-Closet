@@ -100,6 +100,8 @@
   "GARMENTS_IN_OUTFIT": "Prendas en este conjunto",
   "ADD_PHOTO": "Añadir foto",
   "TAKE_PHOTO": "Tomar foto",
+  "ROTATE_LEFT": "Girar a la izquierda",
+  "ROTATE_RIGHT": "Girar a la derecha",
   "UPDATE_PHOTO": "Actualizar foto",
   "BG_REMOVAL_TOGGLE": "Eliminar fondo automáticamente",
   "REMOVING_BACKGROUND": "Eliminando fondo…",

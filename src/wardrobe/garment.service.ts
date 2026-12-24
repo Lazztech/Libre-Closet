@@ -2,6 +2,7 @@ import { EntityRepository, FilterQuery } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { randomUUID } from 'node:crypto';
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -352,6 +353,39 @@ export class GarmentService {
     const garment = await this.findOne(id, requestingUserId, userId);
     if (!garment.photo?.fileName) return;
     await this.streamNobgIfPresent(nobgPhoto, garment.photo.fileName);
+  }
+
+  /**
+   * Rotates the garment photo (and its nobg variant) by a multiple of 90°.
+   * Writes new files rather than overwriting, since /file/:name is served
+   * with an immutable one-year cache.
+   */
+  async rotatePhoto(
+    id: number,
+    degrees: number,
+    userId?: number,
+    requestingUserId?: number,
+  ): Promise<void> {
+    if (![90, 180, 270].includes(degrees)) {
+      throw new BadRequestException('Rotation must be 90, 180 or 270');
+    }
+    const garment = await this.findOne(id, requestingUserId, userId);
+    const oldFileName = garment.photo?.fileName;
+    if (!oldFileName) return;
+    const rotated = await this.fileService.copyImage(
+      oldFileName,
+      userId,
+      degrees,
+    );
+    if (!rotated) throw new NotFoundException('Photo not found');
+    await this.fileService.rotateNobgVariant(
+      oldFileName,
+      rotated.fileName,
+      degrees,
+    );
+    await this.deleteOldPhoto(garment);
+    garment.photo = rotated as any;
+    await this.garmentRepository.getEntityManager().flush();
   }
 
   private streamNobgIfPresent(
