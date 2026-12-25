@@ -7,11 +7,12 @@ import {
   Query,
   Redirect,
   Render,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
-import type { FastifyReply } from 'fastify';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { I18n, I18nContext } from 'nestjs-i18n';
 import { AuthGuard } from './auth.guard';
 import { RegistrationGuard } from './registration.guard';
@@ -31,11 +32,30 @@ export class AuthController {
 
   constructor(private authService: AuthService) {}
 
+  /**
+   * HTMX follows a 302 redirect via XHR and swaps the destination into the
+   * current page, leaving the browser URL on the form and skipping full-page
+   * scripts (e.g. Cloudflare email obfuscation decoding). For HTMX requests,
+   * instruct the client to perform a real navigation instead.
+   */
+  private redirectAfterSubmit(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    location: string,
+  ): any {
+    if (request.headers['hx-request'] === 'true') {
+      reply.header('HX-Redirect', location);
+      return reply.send();
+    }
+    return reply.redirect(location, 302);
+  }
+
   @UseGuards(RegistrationGuard)
   @Post('register')
   async postRegister(
     @I18n() i18n: I18nContext,
     @Body() body: RegisterDto,
+    @Req() request: FastifyRequest,
     @Res() reply: FastifyReply,
   ): Promise<any> {
     const instance = plainToInstance(RegisterDto, body);
@@ -55,7 +75,7 @@ export class AuthController {
       maxAge: 365 * 24 * 60 * 60 * 1000, // 365 days
       httpOnly: true, // Prevents client-side JS from reading it
     });
-    return reply.redirect('/auth/profile', 302);
+    return this.redirectAfterSubmit(request, reply, '/auth/profile');
   }
 
   @UseGuards(RegistrationGuard)
@@ -79,7 +99,11 @@ export class AuthController {
 
   @Throttle({ default: { limit: 5, ttl: seconds(60) } })
   @Post('login')
-  async postLogin(@Body() loginDto: LoginDto, @Res() reply: FastifyReply) {
+  async postLogin(
+    @Body() loginDto: LoginDto,
+    @Req() request: FastifyRequest,
+    @Res() reply: FastifyReply,
+  ) {
     try {
       const jwt = await this.authService.signIn(
         loginDto.email,
@@ -90,7 +114,7 @@ export class AuthController {
         maxAge: 365 * 24 * 60 * 60 * 1000, // 365 days
         httpOnly: true, // Prevents client-side JS from reading it
       });
-      reply.redirect('/auth/profile', 302);
+      return this.redirectAfterSubmit(request, reply, '/auth/profile');
     } catch (error) {
       this.logger.warn(error);
       return reply.view('auth/login', {
@@ -130,10 +154,18 @@ export class AuthController {
   }
 
   @Post('reset')
-  async postReset(@Body() emailDto: EmailDto, @Res() reply: FastifyReply) {
+  async postReset(
+    @Body() emailDto: EmailDto,
+    @Req() request: FastifyRequest,
+    @Res() reply: FastifyReply,
+  ) {
     try {
       await this.authService.sendPasswordResetEmail(emailDto.email);
-      return reply.redirect(`/auth/reset-code?email=${emailDto.email}`, 302);
+      return this.redirectAfterSubmit(
+        request,
+        reply,
+        `/auth/reset-code?email=${emailDto.email}`,
+      );
     } catch (error) {
       this.logger.warn(error);
       return reply.view('auth/reset', {
@@ -178,6 +210,7 @@ export class AuthController {
   async postResetCode(
     @I18n() i18n: I18nContext,
     @Body() body: ResetPasswordDto,
+    @Req() request: FastifyRequest,
     @Res() reply: FastifyReply,
   ) {
     const instance = plainToInstance(ResetPasswordDto, body);
@@ -192,7 +225,7 @@ export class AuthController {
     }
 
     await this.authService.resetPassword(body);
-    return reply.redirect('/auth/login', 302);
+    return this.redirectAfterSubmit(request, reply, '/auth/login');
   }
 
   @UseGuards(RegistrationGuard)
@@ -220,13 +253,14 @@ export class AuthController {
   async postDeleteAccount(
     @User() payload: Payload,
     @Body() loginDto: LoginDto,
+    @Req() request: FastifyRequest,
     @Res() reply: FastifyReply,
   ) {
     try {
       await this.authService.signIn(loginDto.email, loginDto.password);
       await this.authService.deleteUser(payload.userId);
       reply.clearCookie('access_token', { path: '/' });
-      return reply.redirect('/', 302);
+      return this.redirectAfterSubmit(request, reply, '/');
     } catch (error) {
       this.logger.warn(error);
       return reply.view('auth/delete-account', {
@@ -266,6 +300,7 @@ export class AuthController {
     @User() payload: Payload,
     @I18n() i18n: I18nContext,
     @Body() body: UpdateEmailDto,
+    @Req() request: FastifyRequest,
     @Res() reply: FastifyReply,
   ) {
     const instance = plainToInstance(UpdateEmailDto, body);
@@ -280,6 +315,6 @@ export class AuthController {
     }
 
     await this.authService.changeEmail(payload.userId, body.confirmEmail);
-    return reply.redirect('/auth/profile', 302);
+    return this.redirectAfterSubmit(request, reply, '/auth/profile');
   }
 }
