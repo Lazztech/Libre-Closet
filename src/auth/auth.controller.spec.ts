@@ -3,6 +3,7 @@ import { getRepositoryToken } from '@mikro-orm/nestjs';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import { PasswordReset } from '../dal/entity/passwordReset.entity';
 import { User } from '../dal/entity/user.entity';
 import { EmailService } from '../email/email.service';
@@ -12,9 +13,10 @@ import { RegistrationGuard } from './registration.guard';
 
 describe('AuthController', () => {
   let controller: AuthController;
+  let module: TestingModule;
 
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
+    module = await Test.createTestingModule({
       imports: [
         JwtModule.register({
           secret: 'dummyaccesstoken',
@@ -73,6 +75,55 @@ describe('AuthController', () => {
         );
         expect(guardTypes).toContain(RegistrationGuard);
       });
+    });
+  });
+
+  describe('redirects after auth form submits', () => {
+    const makeReply = () => ({
+      setCookie: jest.fn(),
+      clearCookie: jest.fn(),
+      header: jest.fn(),
+      send: jest.fn(),
+      redirect: jest.fn(),
+      view: jest.fn(),
+    });
+
+    it('uses HX-Redirect for HTMX login so browser navigates to profile', async () => {
+      const authService = module.get(AuthService);
+      jest.spyOn(authService, 'signIn').mockResolvedValue('jwt-token');
+      const request = { headers: { 'hx-request': 'true' } };
+      const reply = makeReply();
+
+      await controller.postLogin(
+        { email: 'test@example.com', password: 'Password123!' },
+        request as unknown as FastifyRequest,
+        reply as unknown as FastifyReply,
+      );
+
+      expect(reply.setCookie).toHaveBeenCalledWith(
+        'access_token',
+        'jwt-token',
+        expect.objectContaining({ path: '/', httpOnly: true }),
+      );
+      expect(reply.header).toHaveBeenCalledWith('HX-Redirect', '/auth/profile');
+      expect(reply.send).toHaveBeenCalled();
+      expect(reply.redirect).not.toHaveBeenCalled();
+    });
+
+    it('keeps a normal 302 redirect for non-HTMX login', async () => {
+      const authService = module.get(AuthService);
+      jest.spyOn(authService, 'signIn').mockResolvedValue('jwt-token');
+      const request = { headers: {} };
+      const reply = makeReply();
+
+      await controller.postLogin(
+        { email: 'test@example.com', password: 'Password123!' },
+        request as unknown as FastifyRequest,
+        reply as unknown as FastifyReply,
+      );
+
+      expect(reply.redirect).toHaveBeenCalledWith('/auth/profile', 302);
+      expect(reply.header).not.toHaveBeenCalled();
     });
   });
 });
