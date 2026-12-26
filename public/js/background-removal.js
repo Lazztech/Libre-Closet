@@ -12,6 +12,28 @@
 
 let activeProgressHandler = null;
 
+function isAndroid() {
+  return /Android/i.test(navigator.userAgent || '');
+}
+
+// Safety net: if background removal never settles, give up and let the
+// server-side fallback generate the cutout instead of blocking the upload.
+export const BG_REMOVAL_TIMEOUT_MS = 90_000;
+// The model works at 1024px; phone photos (12MP+) only cost memory and can
+// crash the canvas/worker on mobile.
+export const MAX_PROCESSING_SIZE = 1024;
+
+export const withTimeout = (promise, ms) => {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`Background removal timed out after ${ms}ms`)),
+      ms,
+    );
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+};
+
 export const isBgRemovalEnabled = () => localStorage.getItem('bgRemovalEnabled') !== 'false';
 
 const config = {
@@ -19,7 +41,9 @@ const config = {
   debug: true,
   // @imgly/background-removal handles graceful degradation to WASM if navigator.gpu WebGPU is unavailable
   // when set to 'gpu'.
-  device: 'gpu',
+  // WebGPU inference hangs on many Android devices (#161): the promise never
+  // settles and the UI stays on "Encoding result…". Use WASM on Android.
+  device: isAndroid() ? 'cpu' : 'gpu',
   proxyToWorker: true,
   // Note when webgpu is used the 'isnet_quint8' 8bit floating point model gets converted at
   // runtime to fp16. Some overhead is incurred in this conversion step.
@@ -67,13 +91,21 @@ const updateStatusText = (bgStatus, bgStatusText, key) => {
  */
 const squarePadBlob = async (blob) => {
   const bitmap = await createImageBitmap(blob);
-  const size = Math.max(bitmap.width, bitmap.height);
+  const scale = Math.min(
+    1,
+    MAX_PROCESSING_SIZE / Math.max(bitmap.width, bitmap.height),
+  );
+  const w = Math.round(bitmap.width * scale);
+  const h = Math.round(bitmap.height * scale);
+  const size = Math.max(w, h);
   const canvas = new OffscreenCanvas(size, size);
   const ctx = canvas.getContext('2d');
   ctx.drawImage(
     bitmap,
-    Math.floor((size - bitmap.width) / 2),
-    Math.floor((size - bitmap.height) / 2),
+    Math.floor((size - w) / 2),
+    Math.floor((size - h) / 2),
+    w,
+    h,
   );
   bitmap.close();
   return canvas.convertToBlob({ type: 'image/png' });
@@ -119,8 +151,6 @@ export const wireUpPhotoInput = async () => {
       return;
     }
 
-    const squareFile = await squarePadBlob(file);
-
     if (submitBtn) submitBtn.disabled = true;
     if (bgStatus) bgStatus.classList.remove('hidden');
 
@@ -160,8 +190,11 @@ export const wireUpPhotoInput = async () => {
     };
 
     try {
-      console.log(config);
-      const rawBlob = await removeBackground(squareFile, config);
+      const squareFile = await squarePadBlob(file);
+      const rawBlob = await withTimeout(
+        removeBackground(squareFile, config),
+        BG_REMOVAL_TIMEOUT_MS,
+      );
       const blob = await openMaskEditor(squareFile, rawBlob);
 
       const dt = new DataTransfer();
