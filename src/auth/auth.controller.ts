@@ -129,6 +129,7 @@ export class AuthController {
     };
   }
 
+  @Throttle({ default: { limit: 5, ttl: minutes(10) } })
   @Post('reset')
   async postReset(@Body() emailDto: EmailDto, @Res() reply: FastifyReply) {
     try {
@@ -161,7 +162,6 @@ export class AuthController {
     @I18n() i18n: I18nContext,
     @Body() body: ResetPasswordDto,
   ) {
-    console.log(body);
     const instance = plainToInstance(ResetPasswordDto, body);
     const validationErrors = await i18n.validate(instance);
     if (validationErrors.length) {
@@ -174,6 +174,7 @@ export class AuthController {
     return { input: body };
   }
 
+  @Throttle({ default: { limit: 5, ttl: minutes(10) } })
   @Post('reset-code')
   async postResetCode(
     @I18n() i18n: I18nContext,

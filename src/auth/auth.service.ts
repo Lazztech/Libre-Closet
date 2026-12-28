@@ -1,4 +1,4 @@
-import { EntityManager, EntityRepository } from '@mikro-orm/core';
+import { EntityManager, EntityRepository, raw, ref } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import {
   HttpException,
@@ -19,6 +19,9 @@ import { ResetPasswordDto } from './dto/resetPassword.dto';
 import Handlebars from 'handlebars';
 import { readFileSync } from 'fs';
 import { join } from 'path';
+
+export const PASSWORD_RESET_MAX_ATTEMPTS = 5;
+export const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000;
 
 @Injectable()
 export class AuthService {
@@ -115,19 +118,59 @@ export class AuthService {
       email: details.email,
     });
 
-    const passwordReset = await user.passwordReset.load();
-
-    if (passwordReset?.pin === details.resetCode) {
-      const hashedPassword = await bcrypt.hash(details.password, 12);
-      user.password = hashedPassword;
-      await this.em.persistAndFlush(user);
+    const passwordReset = await user.passwordReset?.load();
+    if (!passwordReset?.createdAt) {
+      return;
     }
+
+    const cutoff = new Date(Date.now() - PASSWORD_RESET_TTL_MS);
+    if (passwordReset.createdAt < cutoff) {
+      return;
+    }
+
+    // Consume an attempt atomically before comparing the PIN so concurrent
+    // requests cannot bypass the per-PIN limit.
+    const attemptConsumed = await this.em.nativeUpdate(
+      PasswordReset,
+      {
+        id: passwordReset.id,
+        attempts: { $lt: PASSWORD_RESET_MAX_ATTEMPTS },
+        createdAt: { $gte: cutoff },
+      },
+      { attempts: raw('attempts + 1') },
+    );
+    if (!attemptConsumed) {
+      return;
+    }
+
+    if (passwordReset.pin !== details.resetCode) {
+      return;
+    }
+
+    const hashedPassword = await bcrypt.hash(details.password, 12);
+    await this.em.transactional(async (em) => {
+      const resetToRemove = await em.findOne(PasswordReset, {
+        id: passwordReset.id,
+      });
+      if (!resetToRemove) {
+        return;
+      }
+
+      const userToUpdate = await em.findOneOrFail(User, { id: user.id });
+      userToUpdate.password = hashedPassword;
+      // Unlink before deleting; the user -> password_reset FK is ON DELETE
+      // CASCADE, so deleting the reset while it is still referenced deletes
+      // the user too.
+      userToUpdate.passwordReset = null;
+      em.remove(resetToRemove);
+      await em.flush();
+    });
   }
 
   async sendPasswordResetEmail(email: string) {
     this.logger.debug(this.sendPasswordResetEmail.name);
     const user = await this.userRepository.findOneOrFail({ email });
-    const pin = randomInt(100000, 999999).toString();
+    const pin = randomInt(100000, 1000000).toString();
     await this.emailService.sendEmailFromPrimaryAddress({
       to: user.email!,
       subject: `Password reset for ${user.email}`,
@@ -135,7 +178,20 @@ export class AuthService {
       html: this.passwordResetTemplate({ email: user.email, pin }),
     });
 
-    const passwordReset = this.passwordResetRepository.create({ pin, user });
+    let passwordReset = await user.passwordReset?.load();
+    if (passwordReset) {
+      passwordReset.pin = pin;
+      passwordReset.attempts = 0;
+      passwordReset.createdAt = new Date();
+    } else {
+      passwordReset = this.passwordResetRepository.create({
+        pin,
+        user,
+        attempts: 0,
+        createdAt: new Date(),
+      });
+      user.passwordReset = ref(passwordReset);
+    }
     await this.em.persistAndFlush(passwordReset);
   }
 }
