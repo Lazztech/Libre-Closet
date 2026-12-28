@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stop HTMX nesting the full page inside auth forms (#145)
 - Default the htmx target to main globally so swaps update the correct region (#145)
 - Filter modal radios are focusable and visible to screen readers (#137)
+- Password reset hardening: cap PIN guesses at 5 attempts, expire reset PINs after 15 minutes, and delete used reset records safely without affecting the user account
 
 ## 0.6.1 2026-12-20
 
