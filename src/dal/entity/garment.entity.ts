@@ -1,7 +1,6 @@
 import {
   Collection,
   Entity,
-  Enum,
   ManyToMany,
   ManyToOne,
   OneToOne,
@@ -28,8 +27,10 @@ export class Garment extends ShareableId {
   @Property()
   public category!: string;
 
-  @Enum({ nullable: true })
-  public color?: GarmentColor;
+  // Stored as a (possibly comma-separated) string, not a MikroORM enum: an
+  // un-itemised @Enum was inferred as smallint on Postgres (#148).
+  @Property({ type: 'string', nullable: true })
+  public color?: string;
 
   @Property({ nullable: true })
   public brand?: string;
