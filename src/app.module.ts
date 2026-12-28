@@ -18,7 +18,7 @@ import { WardrobeModule } from './wardrobe/wardrobe.module';
 import { WardrobeShareModule } from './wardrobe-share/wardrobe-share.module';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { User } from './dal/entity/user.entity';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { seconds, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { ErrorViewFilter } from './error-view.filter';
 import { ViewContextModule } from './view-context/view-context.module';
@@ -182,7 +182,12 @@ import { ViewContextModule } from './view-context/view-context.module';
     }),
     MikroOrmModule.forFeature([User]),
     // https://docs.nestjs.com/security/rate-limiting
-    ThrottlerModule.forRoot(),
+    ThrottlerModule.forRoot([
+      {
+        ttl: seconds(60),
+        limit: 300,
+      },
+    ]),
     DalModule,
     AuthModule,
     FileModule,
