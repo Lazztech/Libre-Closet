@@ -3,13 +3,13 @@ name: Docker Publish
 on:
   push:
     tags:
-      - "v*"
+      - 'v*'
   workflow_dispatch:
     inputs:
       version:
-        description: "Version tag to apply (e.g. 0.2.2). Leave blank when triggered by a tag push."
+        description: 'Version tag to apply (e.g. 0.2.2). Leave blank when triggered by a tag push.'
         required: false
-        default: ""
+        default: ''
 
 env:
   GHCR_REGISTRY: ghcr.io

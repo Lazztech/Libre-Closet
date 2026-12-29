@@ -57,8 +57,5 @@
       "label": "Wardrobe view on mobile"
     }
   ],
-  "categories": [
-    "lifestyle",
-    "utilities"
-  ]
+  "categories": ["lifestyle", "utilities"]
 }

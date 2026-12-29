@@ -1,34 +1,34 @@
 name: Tag Release on Merge
 
 on:
-    pull_request:
-        types: [closed]
-        branches: [main]
+  pull_request:
+    types: [closed]
+    branches: [main]
 
 jobs:
-    tag:
-        if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'release/')
-        runs-on: ubuntu-latest
-        permissions:
-            contents: write
-            actions: write
-        steps:
-            - uses: actions/checkout@v4
+  tag:
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'release/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
 
-            - name: Extract version from branch name
-              id: version
-              run: |
-                  BRANCH="${{ github.event.pull_request.head.ref }}"
-                  VERSION="${BRANCH#release/}"
-                  echo "tag=v${VERSION}" >> $GITHUB_OUTPUT
+      - name: Extract version from branch name
+        id: version
+        run: |
+          BRANCH="${{ github.event.pull_request.head.ref }}"
+          VERSION="${BRANCH#release/}"
+          echo "tag=v${VERSION}" >> $GITHUB_OUTPUT
 
-            - name: Create and push tag
-              run: |
-                  git tag ${{ steps.version.outputs.tag }}
-                  git push origin ${{ steps.version.outputs.tag }}
+      - name: Create and push tag
+        run: |
+          git tag ${{ steps.version.outputs.tag }}
+          git push origin ${{ steps.version.outputs.tag }}
 
-            - name: Trigger Docker publish
-              env:
-                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: |
-                  gh workflow run docker-publish.yml --ref ${{ steps.version.outputs.tag }}
+      - name: Trigger Docker publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run docker-publish.yml --ref ${{ steps.version.outputs.tag }}

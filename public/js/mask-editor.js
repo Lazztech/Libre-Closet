@@ -38,7 +38,13 @@ export function openMaskEditor(originalFile, nobgBlob) {
       originalCanvas.height = nobgImg.naturalHeight;
 
       // Draw original into off-screen canvas (for restore sampling).
-      origCtx.drawImage(origImg, 0, 0, originalCanvas.width, originalCanvas.height);
+      origCtx.drawImage(
+        origImg,
+        0,
+        0,
+        originalCanvas.width,
+        originalCanvas.height,
+      );
 
       // Draw no-bg result onto the visible canvas.
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -48,8 +54,14 @@ export function openMaskEditor(originalFile, nobgBlob) {
       URL.revokeObjectURL(origUrl);
     };
 
-    nobgImg.onload = () => { nobgReady = true; onBothReady(); };
-    origImg.onload = () => { origReady = true; onBothReady(); };
+    nobgImg.onload = () => {
+      nobgReady = true;
+      onBothReady();
+    };
+    origImg.onload = () => {
+      origReady = true;
+      onBothReady();
+    };
     nobgImg.src = nobgUrl;
     origImg.src = origUrl;
 
@@ -90,9 +102,16 @@ export function openMaskEditor(originalFile, nobgBlob) {
     };
 
     // --- Mouse events ---
-    const onMouseDown = (e) => { painting = true; paint(e.clientX, e.clientY); };
-    const onMouseMove = (e) => { if (painting) paint(e.clientX, e.clientY); };
-    const onMouseUp = () => { painting = false; };
+    const onMouseDown = (e) => {
+      painting = true;
+      paint(e.clientX, e.clientY);
+    };
+    const onMouseMove = (e) => {
+      if (painting) paint(e.clientX, e.clientY);
+    };
+    const onMouseUp = () => {
+      painting = false;
+    };
 
     // --- Touch events ---
     const onTouchStart = (e) => {
@@ -104,7 +123,9 @@ export function openMaskEditor(originalFile, nobgBlob) {
       e.preventDefault();
       if (painting) paint(e.touches[0].clientX, e.touches[0].clientY);
     };
-    const onTouchEnd = () => { painting = false; };
+    const onTouchEnd = () => {
+      painting = false;
+    };
 
     canvas.addEventListener('mousedown', onMouseDown);
     canvas.addEventListener('mousemove', onMouseMove);
