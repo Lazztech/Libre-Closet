@@ -82,6 +82,7 @@ describe('AuthController', () => {
     const makeReply = () => ({
       setCookie: jest.fn(),
       clearCookie: jest.fn(),
+      code: jest.fn().mockReturnThis(),
       header: jest.fn(),
       send: jest.fn(),
       redirect: jest.fn(),
