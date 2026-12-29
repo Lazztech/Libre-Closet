@@ -45,7 +45,9 @@ export class AuthController {
   ): any {
     if (request.headers['hx-request'] === 'true') {
       reply.header('HX-Redirect', location);
-      return reply.send();
+      // Explicit 200: POST handlers otherwise default to 201 Created,
+      // which breaks HTMX clients expecting a success redirect.
+      return reply.code(200).send();
     }
     return reply.redirect(location, 302);
   }
