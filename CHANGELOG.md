@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Default the htmx target to main globally so swaps update the correct region (#145)
 - Filter modal radios are focusable and visible to screen readers (#137)
 - Password reset hardening: cap PIN guesses at 5 attempts, expire reset PINs after 15 minutes, and delete used reset records safely without affecting the user account
+- HTMX auth form success redirects now respond with HX-Redirect and status 200 so the browser navigates to the destination instead of swapping content (#185)
 
 ## 0.6.1 2026-12-20
 
