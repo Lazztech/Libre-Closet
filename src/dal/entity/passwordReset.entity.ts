@@ -15,6 +15,12 @@ export class PasswordReset {
   @Property()
   public pin!: string;
 
+  @Property({ default: 0 })
+  public attempts: number = 0;
+
+  @Property({ type: Date, nullable: true })
+  public createdAt?: Date;
+
   @OneToOne({
     entity: () => User,
     nullable: false,

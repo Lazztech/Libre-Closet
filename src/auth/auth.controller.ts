@@ -99,7 +99,22 @@ export class AuthController {
     return { input: body };
   }
 
-  @Throttle({ default: { limit: 5, ttl: seconds(60) } })
+  // Key login throttling by account and IP so shared NAT addresses and
+  // parallel browser test projects do not exhaust a single per-IP bucket,
+  // while each account still gets a bounded number of attempts per IP.
+  @Throttle({
+    default: {
+      limit: 10,
+      ttl: seconds(60),
+      getTracker: (req) => {
+        const email =
+          typeof req.body?.email === 'string'
+            ? req.body.email.trim().toLowerCase()
+            : '';
+        return `${req.ip}:${email}`;
+      },
+    },
+  })
   @Post('login')
   async postLogin(
     @Body() loginDto: LoginDto,
@@ -155,6 +170,7 @@ export class AuthController {
     };
   }
 
+  @Throttle({ default: { limit: 5, ttl: minutes(10) } })
   @Post('reset')
   async postReset(
     @Body() emailDto: EmailDto,
@@ -195,7 +211,6 @@ export class AuthController {
     @I18n() i18n: I18nContext,
     @Body() body: ResetPasswordDto,
   ) {
-    console.log(body);
     const instance = plainToInstance(ResetPasswordDto, body);
     const validationErrors = await i18n.validate(instance);
     if (validationErrors.length) {
@@ -208,6 +223,7 @@ export class AuthController {
     return { input: body };
   }
 
+  @Throttle({ default: { limit: 5, ttl: minutes(10) } })
   @Post('reset-code')
   async postResetCode(
     @I18n() i18n: I18nContext,

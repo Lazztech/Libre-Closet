@@ -78,6 +78,22 @@ describe('AuthController', () => {
     });
   });
 
+  describe('password reset throttling', () => {
+    it('throttles reset-code submission', () => {
+      const limit = Reflect.getMetadata(
+        'THROTTLER:LIMITdefault',
+        controller['postResetCode'],
+      );
+      const ttl = Reflect.getMetadata(
+        'THROTTLER:TTLdefault',
+        controller['postResetCode'],
+      );
+
+      expect(limit).toBe(5);
+      expect(ttl).toBe(10 * 60 * 1000);
+    });
+  });
+
   describe('redirects after auth form submits', () => {
     const makeReply = () => ({
       setCookie: jest.fn(),
