@@ -27,6 +27,27 @@ jobs:
                   git tag ${{ steps.version.outputs.tag }}
                   git push origin ${{ steps.version.outputs.tag }}
 
+            - name: Create GitHub Release
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                  TAG="${{ steps.version.outputs.tag }}"
+                  VERSION="${TAG#v}"
+                  awk -v ver="$VERSION" '
+                      /^## / { inside = ($2 == ver) }
+                      inside && !/^## / { print }
+                  ' CHANGELOG.md > release_notes.md
+                  if [ ! -s release_notes.md ]; then
+                      echo "No CHANGELOG section found for $TAG, using default notes."
+                      printf 'Release %s\n\nSee CHANGELOG.md for details.\n' "$TAG" > release_notes.md
+                  fi
+                  if gh release view "$TAG" >/dev/null 2>&1; then
+                      echo "Release $TAG already exists, skipping creation."
+                  else
+                      SHA="$(git rev-parse "$TAG")"
+                      gh release create "$TAG" --target "$SHA" --title "$TAG" --notes-file release_notes.md
+                  fi
+
             - name: Trigger Docker publish
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
