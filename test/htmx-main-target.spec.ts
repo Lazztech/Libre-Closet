@@ -56,6 +56,24 @@ test('outfit row ajax partial still swaps', async ({ page }) => {
   await expect(page.locator('.outfit-row').first()).toBeVisible();
 });
 
+test('successful HTMX login responds with HX-Redirect to profile', async ({
+  page,
+}) => {
+  const email = `login-redirect-${Date.now()}@example.com`;
+  const password = 'Password123!';
+  await page.request.post('/auth/register', {
+    form: { email, password, confirmPassword: password },
+  });
+
+  const response = await page.request.post('/auth/login', {
+    headers: { 'hx-request': 'true' },
+    form: { email, password },
+  });
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()['hx-redirect']).toBe('/auth/profile');
+});
+
 test('register validation inherits global main target without nesting', async ({
   page,
 }) => {
