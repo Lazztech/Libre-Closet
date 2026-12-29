@@ -99,7 +99,22 @@ export class AuthController {
     return { input: body };
   }
 
-  @Throttle({ default: { limit: 5, ttl: seconds(60) } })
+  // Key login throttling by account and IP so shared NAT addresses and
+  // parallel browser test projects do not exhaust a single per-IP bucket,
+  // while each account still gets a bounded number of attempts per IP.
+  @Throttle({
+    default: {
+      limit: 10,
+      ttl: seconds(60),
+      getTracker: (req) => {
+        const email =
+          typeof req.body?.email === 'string'
+            ? req.body.email.trim().toLowerCase()
+            : '';
+        return `${req.ip}:${email}`;
+      },
+    },
+  })
   @Post('login')
   async postLogin(
     @Body() loginDto: LoginDto,
