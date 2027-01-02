@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## 0.7.0 2027-01-02
+
+#### Added
+
+- Help and Support UI: question-mark navbar button opens a dropdown with Help & docs (GitHub README), What's new (changelog), Run diagnostics, and Report an issue (Discord, GitHub). Mirrored in the mobile sidebar drawer with an Account section at the top (Register, Login, account management). Configurable HELP_DISCORD_URL, version footer, i18n across 7 languages. (#188)
+
 ## 0.6.2 2026-12-24
 
 #### Added
