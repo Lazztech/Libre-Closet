@@ -69,6 +69,36 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
           {{/if}} {{/if}}
         </ul>
       </div>
+      <div class="dropdown dropdown-end ml-auto lg:ml-2">
+        <div
+          tabindex="0"
+          role="button"
+          class="btn btn-ghost btn-square btn-sm"
+          aria-label="{{t 'lang.HELP'}}"
+          title="{{t 'lang.HELP'}}"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            class="size-6"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"
+            />
+          </svg>
+        </div>
+        <ul
+          tabindex="0"
+          class="menu dropdown-content bg-base-100 rounded-box z-10 w-64 p-2 shadow border border-base-300 mt-1"
+        >
+          {{>helpMenu}}
+        </ul>
+      </div>
     </div>
   </div>
   <div class="drawer-side pt-16">
@@ -79,6 +109,17 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
     ></label>
     <ul class="menu bg-base-200 min-h-full w-80 p-4 pt-8">
       <!-- Sidebar content here -->
+      {{#if authEnabled}}
+      <li class="menu-title">{{t 'lang.ACCOUNT'}}</li>
+      {{#if user}}
+      <li><a href="/auth/logout">{{t 'lang.LOGOUT'}}</a></li>
+      <li><a href="/auth/profile">{{user.email}}</a></li>
+      {{else}} {{#unless signupsDisabled}}
+      <li><a href="/auth/register">{{t 'lang.REGISTER'}}</a></li>
+      {{/unless}}
+      <li><a href="/auth/login">{{t 'lang.LOGIN'}}</a></li>
+      {{/if}} {{/if}}
+      {{>helpMenu}}
       {{#if showSupporterPrompt}}
       <li>
         <a
@@ -89,14 +130,7 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
           >❤ {{t 'lang.SUPPORT'}}</a
         >
       </li>
-      {{/if}} {{#if authEnabled}} {{#if user}}
-      <li><a href="/auth/logout">{{t 'lang.LOGOUT'}}</a></li>
-      <li><a href="/auth/profile">{{user.email}}</a></li>
-      {{else}} {{#unless signupsDisabled}}
-      <li><a href="/auth/register">{{t 'lang.REGISTER'}}</a></li>
-      {{/unless}}
-      <li><a href="/auth/login">{{t 'lang.LOGIN'}}</a></li>
-      {{/if}} {{/if}}
+      {{/if}}
     </ul>
   </div>
 </div>

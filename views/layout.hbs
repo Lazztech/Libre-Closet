@@ -60,6 +60,7 @@ https://nestjs-i18n.com/quick-start --}}
     <script defer src="/modules/Sortable.min.js"></script>
     <script defer src="/modules/sse.js"></script>
     <script defer src="/js/color-multiselect.js" defer></script>
+    <script defer src="/js/diagnostics.js"></script>
     <script type="importmap">
       {
         "imports": {
@@ -103,7 +104,8 @@ https://nestjs-i18n.com/quick-start --}}
     loading hbs rendered content which is pre-santized by the handlebars
     templatinng engine as it get's rendered.
     https://handlebarsjs.com/guide/expressions.html#literal-segments
-    https://htmx.org/essays/web-security-basics-with-htmx/ }} {{{body}}} {{#if
+    https://htmx.org/essays/web-security-basics-with-htmx/ }} {{{body}}}
+    {{>diagnosticsModal}} {{#if
     showSupporterPrompt}}{{>supporterModal}}{{/if}} {{! The service worker is
     used in conjunction with the manifest.json to enable PWA (Progressive Web
     App) functionality. This script tag uses JavaScript modules, so the proper
