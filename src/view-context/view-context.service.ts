@@ -46,7 +46,8 @@ export class ViewContextService {
     const baseUrl = `${protocol}://${host}`;
     const appName = this.configService.get<string>('APP_NAME');
     const helpDiscordUrl =
-      this.configService.get<string>('HELP_DISCORD_URL') ?? 'https://lazz.tech';
+      this.configService.get<string>('HELP_DISCORD_URL') ??
+      'https://discord.gg/WmBznuNVY';
     const appDescription =
       'Self-hosted wardrobe organizer. Catalog clothes with photos, build outfits, and install as an offline PWA. Free and open-source. No subscription, no ads.';
     const ogImage = `${baseUrl}/assets/lazztech_icon.png`;
