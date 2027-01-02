@@ -87,7 +87,7 @@ import { ViewContextModule } from './view-context/view-context.module';
         // Configurable community Discord invite shown in Help and Support.
         HELP_DISCORD_URL: Joi.string()
           .uri()
-          .default('https://discord.gg/WmBznuNVY'),
+          .default('https://discord.gg/jkESNCcZJB'),
         ICON_NAME: Joi.string().default('lazztech_icon.webp'),
         WEATHER_CACHE_TTL_MS: Joi.number()
           .integer()

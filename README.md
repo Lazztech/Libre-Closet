@@ -30,6 +30,7 @@ Or from the same wardrobe sharing page, if you would like grant someone else per
 
 #### Release
 
+- `v0.7.0 - January 2, 2027`: Help and Support UI with diagnostics modal and sidebar Account section
 - `v0.6.2 - December 24, 2026`: °C/°F weather toggle, garment photo rotation, and HTMX auth/form fixes
 - `v0.6.1 - December 20, 2026`: Fixed untranslated garment colors, expanded Danish translations, and CI runner pin
 - `v0.6.0 - October 5, 2026`: Weather forecast info for outfit scheduling, Danish language support, and bug fixes
