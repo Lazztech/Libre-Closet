@@ -345,5 +345,6 @@
   "HELP_DIAGNOSTICS_DISPLAY_MODE": "Modalità di visualizzazione",
   "HELP_DIAGNOSTICS_STANDALONE": "App installata",
   "HELP_DIAGNOSTICS_BROWSER": "Scheda del browser",
-  "HELP_DIAGNOSTICS_CLOSE": "Chiudi"
+  "HELP_DIAGNOSTICS_CLOSE": "Chiudi",
+  "ACCOUNT": "Account"
 }

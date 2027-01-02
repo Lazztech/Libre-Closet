@@ -345,5 +345,6 @@
   "HELP_DIAGNOSTICS_DISPLAY_MODE": "Modo de visualización",
   "HELP_DIAGNOSTICS_STANDALONE": "Aplicación instalada",
   "HELP_DIAGNOSTICS_BROWSER": "Pestaña del navegador",
-  "HELP_DIAGNOSTICS_CLOSE": "Cerrar"
+  "HELP_DIAGNOSTICS_CLOSE": "Cerrar",
+  "ACCOUNT": "Cuenta"
 }

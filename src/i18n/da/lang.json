@@ -347,5 +347,6 @@
   "HELP_DIAGNOSTICS_DISPLAY_MODE": "Visningstilstand",
   "HELP_DIAGNOSTICS_STANDALONE": "Installeret app",
   "HELP_DIAGNOSTICS_BROWSER": "Browservane",
-  "HELP_DIAGNOSTICS_CLOSE": "Luk"
+  "HELP_DIAGNOSTICS_CLOSE": "Luk",
+  "ACCOUNT": "Konto"
 }

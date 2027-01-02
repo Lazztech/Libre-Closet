@@ -109,6 +109,16 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
     ></label>
     <ul class="menu bg-base-200 min-h-full w-80 p-4 pt-8">
       <!-- Sidebar content here -->
+      {{#if authEnabled}}
+      <li class="menu-title">{{t 'lang.ACCOUNT'}}</li>
+      {{#if user}}
+      <li><a href="/auth/logout">{{t 'lang.LOGOUT'}}</a></li>
+      <li><a href="/auth/profile">{{user.email}}</a></li>
+      {{else}} {{#unless signupsDisabled}}
+      <li><a href="/auth/register">{{t 'lang.REGISTER'}}</a></li>
+      {{/unless}}
+      <li><a href="/auth/login">{{t 'lang.LOGIN'}}</a></li>
+      {{/if}} {{/if}}
       {{>helpMenu}}
       {{#if showSupporterPrompt}}
       <li>
@@ -120,14 +130,7 @@ https://daisyui.com/components/drawer/#navbar-menu-for-desktop--sidebar-drawer-f
           >❤ {{t 'lang.SUPPORT'}}</a
         >
       </li>
-      {{/if}} {{#if authEnabled}} {{#if user}}
-      <li><a href="/auth/logout">{{t 'lang.LOGOUT'}}</a></li>
-      <li><a href="/auth/profile">{{user.email}}</a></li>
-      {{else}} {{#unless signupsDisabled}}
-      <li><a href="/auth/register">{{t 'lang.REGISTER'}}</a></li>
-      {{/unless}}
-      <li><a href="/auth/login">{{t 'lang.LOGIN'}}</a></li>
-      {{/if}} {{/if}}
+      {{/if}}
     </ul>
   </div>
 </div>

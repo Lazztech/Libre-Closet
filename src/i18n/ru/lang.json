@@ -344,5 +344,6 @@
   "HELP_DIAGNOSTICS_DISPLAY_MODE": "Режим отображения",
   "HELP_DIAGNOSTICS_STANDALONE": "Установленное приложение",
   "HELP_DIAGNOSTICS_BROWSER": "Вкладка браузера",
-  "HELP_DIAGNOSTICS_CLOSE": "Закрыть"
+  "HELP_DIAGNOSTICS_CLOSE": "Закрыть",
+  "ACCOUNT": "Аккаунт"
 }

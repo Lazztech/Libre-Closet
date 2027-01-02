@@ -345,5 +345,6 @@
   "HELP_DIAGNOSTICS_DISPLAY_MODE": "Anzeigemodus",
   "HELP_DIAGNOSTICS_STANDALONE": "Installierte App",
   "HELP_DIAGNOSTICS_BROWSER": "Browser-Tab",
-  "HELP_DIAGNOSTICS_CLOSE": "Schließen"
+  "HELP_DIAGNOSTICS_CLOSE": "Schließen",
+  "ACCOUNT": "Konto"
 }
