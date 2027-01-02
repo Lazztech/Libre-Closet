@@ -1,0 +1,46 @@
+<dialog id="diagnostics-modal" class="modal modal-bottom sm:modal-middle">
+  <div class="modal-box">
+    <h3 class="text-lg font-bold">{{t 'lang.HELP_DIAGNOSTICS_TITLE'}}</h3>
+    <p class="py-2 text-sm text-base-content/70">
+      {{t 'lang.HELP_DIAGNOSTICS_DESC'}}
+    </p>
+    <div class="divide-y divide-base-300 text-sm">
+      <div class="flex justify-between gap-4 py-2">
+        <span>{{t 'lang.HELP_DIAGNOSTICS_CONNECTION'}}</span>
+        <span
+          id="diag-connection"
+          data-online="{{t 'lang.HELP_DIAGNOSTICS_ONLINE'}}"
+          data-offline="{{t 'lang.HELP_DIAGNOSTICS_OFFLINE'}}"
+        ></span>
+      </div>
+      <div class="flex justify-between gap-4 py-2">
+        <span>{{t 'lang.HELP_DIAGNOSTICS_SERVICE_WORKER'}}</span>
+        <span
+          id="diag-service-worker"
+          data-active="{{t 'lang.HELP_DIAGNOSTICS_ACTIVE'}}"
+          data-inactive="{{t 'lang.HELP_DIAGNOSTICS_INACTIVE'}}"
+        ></span>
+      </div>
+      <div class="flex justify-between gap-4 py-2">
+        <span>{{t 'lang.HELP_DIAGNOSTICS_CACHES'}}</span>
+        <span id="diag-caches"></span>
+      </div>
+      <div class="flex justify-between gap-4 py-2">
+        <span>{{t 'lang.HELP_DIAGNOSTICS_DISPLAY_MODE'}}</span>
+        <span
+          id="diag-display-mode"
+          data-standalone="{{t 'lang.HELP_DIAGNOSTICS_STANDALONE'}}"
+          data-browser="{{t 'lang.HELP_DIAGNOSTICS_BROWSER'}}"
+        ></span>
+      </div>
+    </div>
+    <div class="modal-action">
+      <form method="dialog">
+        <button class="btn btn-sm">{{t 'lang.HELP_DIAGNOSTICS_CLOSE'}}</button>
+      </form>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button>close</button>
+  </form>
+</dialog>

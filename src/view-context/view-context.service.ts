@@ -5,7 +5,14 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { FastifyRequest } from 'fastify';
 import { I18nContext } from 'nestjs-i18n';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { User } from '../dal/entity/user.entity';
+
+const packageJson = JSON.parse(
+  readFileSync(join(__dirname, '..', '..', 'package.json'), 'utf8'),
+) as { version?: string };
+const appVersion = `v${packageJson.version ?? '0.0.0'}`;
 
 @Injectable()
 export class ViewContextService {
@@ -38,12 +45,16 @@ export class ViewContextService {
     const siteUrl = this.configService.get<string>('SITE_URL') ?? host;
     const baseUrl = `${protocol}://${host}`;
     const appName = this.configService.get<string>('APP_NAME');
+    const helpDiscordUrl =
+      this.configService.get<string>('HELP_DISCORD_URL') ?? 'https://lazz.tech';
     const appDescription =
       'Self-hosted wardrobe organizer. Catalog clothes with photos, build outfits, and install as an offline PWA. Free and open-source. No subscription, no ads.';
     const ogImage = `${baseUrl}/assets/lazztech_icon.png`;
 
     const context: Record<string, any> = {
       appName,
+      appVersion,
+      helpDiscordUrl,
       siteUrl,
       baseUrl: req.url === '/' ? '' : req.url,
       authEnabled: this.configService.get<boolean>('AUTH_ENABLED'),

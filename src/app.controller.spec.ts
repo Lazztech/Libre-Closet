@@ -25,4 +25,15 @@ describe('AppController', () => {
       });
     });
   });
+
+  describe('help', () => {
+    it('should return a context object with translated help metadata', () => {
+      const i18n = { t: (key: string) => key } as unknown as I18nContext;
+      expect(appController.help(i18n)).toEqual({
+        pageTitle: 'lang.HELP_TITLE',
+        ogTitle: 'lang.HELP_OG_TITLE',
+        ogDescription: 'lang.HELP_OG_DESC',
+      });
+    });
+  });
 });

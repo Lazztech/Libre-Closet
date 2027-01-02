@@ -51,6 +51,16 @@ export class AppController {
     };
   }
 
+  @Get('help')
+  @Render('help')
+  help(@I18n() i18n: I18nContext): any {
+    return {
+      pageTitle: i18n.t('lang.HELP_TITLE'),
+      ogTitle: i18n.t('lang.HELP_OG_TITLE'),
+      ogDescription: i18n.t('lang.HELP_OG_DESC'),
+    };
+  }
+
   @Get('terms')
   @Render('terms')
   terms(@I18n() i18n: I18nContext): any {

@@ -84,6 +84,9 @@ import { ViewContextModule } from './view-context/view-context.module';
           'UUxI4O8-FbRouAevSmBQ6o18hgE4nSG3qwvJTfKc-ls',
         ),
         SITE_URL: Joi.string().default('https://librecloset.lazz.tech'),
+        // Configurable community link shown in Help and Support until a
+        // public Discord invite URL is available.
+        HELP_DISCORD_URL: Joi.string().uri().default('https://lazz.tech'),
         ICON_NAME: Joi.string().default('lazztech_icon.webp'),
         WEATHER_CACHE_TTL_MS: Joi.number()
           .integer()
